@@ -265,6 +265,37 @@
   solveButton.addEventListener("click", onSolve);
   clearButton.addEventListener("click", onClear);
 
+
+  const algorithmButton = document.getElementById("algorithm");
+  const algoPanel = document.getElementById("algo-panel");
+  const toggleCodeButton = document.getElementById("toggle-code");
+  const codeSection = document.getElementById("code-section");
+
+  function hideCode() {
+    if (!codeSection || !toggleCodeButton) return;
+    codeSection.hidden = true;
+    toggleCodeButton.textContent = "See full code";
+    toggleCodeButton.setAttribute("aria-expanded", "false");
+  }
+
+  if (algorithmButton && algoPanel) {
+    algorithmButton.addEventListener("click", function () {
+      const opening = algoPanel.hidden;
+      algoPanel.hidden = !opening;
+      algorithmButton.setAttribute("aria-expanded", String(opening));
+      if (!opening) hideCode();
+    });
+  }
+
+  if (toggleCodeButton && codeSection) {
+    toggleCodeButton.addEventListener("click", function () {
+      const opening = codeSection.hidden;
+      codeSection.hidden = !opening;
+      toggleCodeButton.textContent = opening ? "Hide full code" : "See full code";
+      toggleCodeButton.setAttribute("aria-expanded", String(opening));
+    });
+  }
+
   loadSample();
   cells[0][0].appendChild(editor);
   paint();

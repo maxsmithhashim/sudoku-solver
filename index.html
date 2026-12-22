@@ -11,30 +11,316 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <main class="app">
-      <h1 class="logo">
-        <span>Sudoku</span>
-        <span>Solver</span>
-      </h1>
+    <div class="top-section">
+      <main class="app">
+        <div class="header">
+          <h1 class="logo" aria-label="Sudoku Solver">
+            <img src="logo.png" alt="Sudoku Solver" />
+          </h1>
+          <button
+            type="button"
+            id="algorithm"
+            class="btn btn-algorithm"
+            aria-expanded="false"
+            aria-controls="algo-panel"
+          >
+            Solver Algorithm
+          </button>
+        </div>
 
-      <div
-        id="board"
-        class="board"
-        role="grid"
-        aria-rowcount="9"
-        aria-colcount="9"
-        aria-label="Sudoku board"
-      ></div>
+        <div
+          id="board"
+          class="board"
+          role="grid"
+          aria-rowcount="9"
+          aria-colcount="9"
+          aria-label="Sudoku board"
+        ></div>
 
-      <div class="actions">
-        <button type="button" id="solve" class="btn btn-solve">Solve</button>
-        <button type="button" id="clear" class="btn btn-clear">Clear</button>
-      </div>
+        <div class="actions">
+          <button type="button" id="solve" class="btn btn-solve">Solve</button>
+          <button type="button" id="clear" class="btn btn-clear">Clear</button>
+        </div>
 
-      <p id="status" class="status" role="status">
-        Type a puzzle, then press Solve.
-      </p>
-    </main>
+        <p id="status" class="status" role="status">
+          Type a puzzle, then press Solve.
+        </p>
+      </main>
+
+      <aside
+        class="algo-panel"
+        id="algo-panel"
+        aria-label="Solver Algorithm"
+        hidden
+      >
+        <h2>Solver Algorithm</h2>
+        <p class="lead">
+          The solver uses <strong>backtracking</strong>, a method that tries
+          possibilities in order and undoes a choice as soon as it leads to a
+          dead end.
+        </p>
+        <ol>
+          <li><strong>Find</strong> the first empty square.</li>
+          <li>
+            <strong>Try</strong> the numbers 1 to 9 in that square, one at a
+            time.
+          </li>
+          <li>
+            <strong>Check</strong> each number against the square's row, column
+            and 3&times;3 box. If the number already appears in any of them, skip
+            it.
+          </li>
+          <li>
+            <strong>Recurse</strong>: if a number fits, move on to the next
+            empty square and repeat. Each call to the solver passes its work to
+            another call of itself.
+          </li>
+          <li>
+            <strong>Backtrack</strong>: if no number fits, the square is a dead
+            end. Empty it and return to the previous square to try that square's
+            next number.
+          </li>
+        </ol>
+        <p>
+          This repeats until every square is filled, which is a solution, or
+          until every possibility has been tried, which means the puzzle has no
+          solution.
+        </p>
+        <button
+          type="button"
+          id="toggle-code"
+          class="btn-code"
+          aria-expanded="false"
+          aria-controls="code-section"
+        >
+          See full code
+        </button>
+      </aside>
+    </div>
+
+    <section
+      class="code-section"
+      id="code-section"
+      aria-label="Solver source code"
+      hidden
+    >
+      <pre class="code-box"><span class="c">// The solver&#x27;s code, explained. Lines starting with // in orange are comments:</span>
+<span class="c">// notes for you to read, which the computer ignores.</span>
+<span class="c">// The next three lines are the programmer&#x27;s own comments, kept in the code.</span>
+<span class="oc">// Backtracking Sudoku solver, same idea as the reference script:</span>
+<span class="oc">// try 1–9 in the next empty square, keep going, and undo when a</span>
+<span class="oc">// placement cannot be finished. Stop once a second solution appears.</span>
+<span class="c">// This line starts a wrapper that lets the solver be shared with the rest of the</span>
+<span class="c">// website.</span>
+(function (root, factory) {
+<span class="c">// Run the solver&#x27;s code (the function passed in below) and store what it hands</span>
+<span class="c">// back.</span>
+  const api = factory();
+<span class="c">// If this file is being loaded by Node.js, a tool that runs JavaScript outside a</span>
+<span class="c">// browser...</span>
+  if (typeof module === &quot;object&quot; &amp;&amp; module.exports) {
+<span class="c">//     ...share the solver the Node.js way.</span>
+    module.exports = api;
+<span class="c">//   Otherwise, for example in a web browser...</span>
+  } else {
+<span class="c">//     ...put the solver on the page as &quot;Sudoku&quot;, so app.js can use it.</span>
+    root.Sudoku = api;
+  }
+<span class="c">// }) closes the wrapper. The part after it is passed in as &quot;factory&quot;: the solver</span>
+<span class="c">// itself.</span>
+})(typeof globalThis !== &quot;undefined&quot; ? globalThis : this, function () {
+<span class="c">//   The example puzzle shown when the page opens. Each [ ] is one row of 9 squares,</span>
+<span class="c">//   and 0 means an empty square.</span>
+  const SAMPLE = [
+    [8, 0, 0, 1, 0, 0, 6, 2, 0],
+    [0, 7, 5, 2, 0, 0, 0, 0, 9],
+    [0, 0, 1, 0, 8, 7, 5, 0, 0],
+    [0, 6, 0, 0, 1, 0, 2, 5, 0],
+    [0, 8, 0, 0, 0, 2, 0, 7, 1],
+    [7, 0, 0, 3, 0, 0, 8, 0, 0],
+    [0, 0, 7, 8, 0, 0, 3, 0, 0],
+    [2, 0, 0, 0, 7, 1, 0, 0, 0],
+    [1, 0, 0, 5, 0, 0, 0, 0, 8],
+  ];
+
+<span class="c">// cloneGrid makes a copy of a grid, so the copy can be changed without affecting</span>
+<span class="c">// the original.</span>
+  function cloneGrid(grid) {
+<span class="c">//     For every row in the grid...</span>
+    return grid.map(function (row) {
+<span class="c">// ...make a copy of that row. slice() with nothing in the brackets copies the whole</span>
+<span class="c">// row.</span>
+      return row.slice();
+    });
+  }
+
+<span class="c">// boxIndex works out which 3×3 box a square is in, numbered 0 to 8 from the top-</span>
+<span class="c">// left.</span>
+<span class="c">//   &quot;row&quot; and &quot;col&quot; are the square&#x27;s position, counted from 0.</span>
+  function boxIndex(row, col) {
+<span class="c">// Math.floor rounds down. Dividing by 3 and rounding down tells us which band of 3</span>
+<span class="c">// boxes</span>
+<span class="c">//     the square is in: 0 for the top band, 1 for the middle, 2 for the bottom.</span>
+    return Math.floor(row / 3) * 3 + Math.floor(col / 3);
+  }
+
+<span class="c">// The programmer&#x27;s note: findClash looks for a number repeated in a row, column or</span>
+<span class="c">// box,</span>
+<span class="c">//   and returns nothing (null) if the puzzle is fine so far.</span>
+<span class="oc">  // First repeated number in reading order, or null when the givens are legal.</span>
+  function findClash(grid) {
+<span class="c">// Make 9 empty &quot;sets&quot;, one per row. A set is a collection that never holds the same</span>
+<span class="c">// item twice.</span>
+    const rows = Array.from({ length: 9 }, function () {
+      return new Set();
+    });
+<span class="c">//     The same for the 9 columns...</span>
+    const cols = Array.from({ length: 9 }, function () {
+      return new Set();
+    });
+<span class="c">//     ...and the 9 boxes. Each set will remember which numbers we&#x27;ve already seen.</span>
+    const boxes = Array.from({ length: 9 }, function () {
+      return new Set();
+    });
+
+<span class="c">//     Go through every row, from 0 to 8.</span>
+    for (let row = 0; row &lt; 9; row++) {
+<span class="c">// Within that row, go through every column, from 0 to 8. Together these two loops</span>
+<span class="c">// visit all 81 squares.</span>
+      for (let col = 0; col &lt; 9; col++) {
+<span class="c">//         Read the number in this square.</span>
+        const value = grid[row][col];
+<span class="c">//         If it&#x27;s 0 (empty), skip to the next square.</span>
+        if (!value) continue;
+<span class="c">//         Work out which box this square is in.</span>
+        const box = boxIndex(row, col);
+<span class="c">//         If this number has already been seen in this row, it&#x27;s a clash.</span>
+        if (rows[row].has(value)) {
+<span class="c">// Report it: the problem is in a row, which row, and which number. return ends the</span>
+<span class="c">// function.</span>
+          return { type: &quot;row&quot;, index: row, value: value };
+        }
+<span class="c">//         If it&#x27;s already been seen in this column, report a column clash.</span>
+        if (cols[col].has(value)) {
+          return { type: &quot;column&quot;, index: col, value: value };
+        }
+<span class="c">//         If it&#x27;s already been seen in this box, report a box clash.</span>
+        if (boxes[box].has(value)) {
+          return { type: &quot;box&quot;, index: box, value: value };
+        }
+<span class="c">//         Otherwise, remember this number for its row, column and box.</span>
+        rows[row].add(value);
+        cols[col].add(value);
+        boxes[box].add(value);
+      }
+    }
+<span class="c">//     Every square was checked and no clash was found, so report &quot;nothing&quot;.</span>
+    return null;
+  }
+
+<span class="c">// canPlace checks whether a number is allowed in one square. It returns true or</span>
+<span class="c">// false.</span>
+  function canPlace(grid, row, col, value) {
+<span class="c">//     Check the 9 positions along the square&#x27;s row and column.</span>
+    for (let i = 0; i &lt; 9; i++) {
+<span class="c">// If the number is already in this position in the row, or in the column, it isn&#x27;t</span>
+<span class="c">// allowed.</span>
+      if (grid[row][i] === value || grid[i][col] === value) return false;
+    }
+<span class="c">//     Find the top row and left column of the square&#x27;s 3×3 box.</span>
+    const br = Math.floor(row / 3) * 3;
+    const bc = Math.floor(col / 3) * 3;
+<span class="c">//     Check the 3 rows of that box...</span>
+    for (let r = br; r &lt; br + 3; r++) {
+<span class="c">//       ...and the 3 columns of that box, which together cover its 9 squares.</span>
+      for (let c = bc; c &lt; bc + 3; c++) {
+<span class="c">//         If the number is already in any of them, it isn&#x27;t allowed.</span>
+        if (grid[r][c] === value) return false;
+      }
+    }
+<span class="c">//     No clashes found, so the number is allowed here.</span>
+    return true;
+  }
+
+<span class="c">//   solvePuzzle is the main solver. &quot;start&quot; is the puzzle the user typed in.</span>
+  function solvePuzzle(start) {
+<span class="c">//     First, check whether the typed puzzle already breaks the rules.</span>
+    const clash = findClash(start);
+    if (clash) {
+<span class="c">//       If it does, stop and report the clash. There&#x27;s no point trying to solve it.</span>
+      return { status: &quot;clash&quot;, clash: clash, solution: null };
+    }
+
+<span class="c">//     Work on a copy, so the user&#x27;s puzzle stays as it was.</span>
+    const grid = cloneGrid(start);
+<span class="c">//     An empty list to collect the completed grids we find.</span>
+    const solutions = [];
+
+<span class="c">//     search is the heart of the solver. It is defined here and used further down.</span>
+    function search() {
+<span class="c">// If we&#x27;ve already found 2 solutions, stop. That&#x27;s enough to know the answer isn&#x27;t</span>
+<span class="c">// unique.</span>
+      if (solutions.length &gt;= 2) return;
+<span class="c">//       Look through every row...</span>
+      for (let row = 0; row &lt; 9; row++) {
+<span class="c">//         ...and every column, to find the next empty square.</span>
+        for (let col = 0; col &lt; 9; col++) {
+<span class="c">//           If this square already has a number, move on to the next one.</span>
+          if (grid[row][col] !== 0) continue;
+<span class="c">//           It&#x27;s empty. Try each number from 1 to 9 in it.</span>
+          for (let value = 1; value &lt;= 9; value++) {
+<span class="c">//             Stop early if 2 solutions have already been found.</span>
+            if (solutions.length &gt;= 2) return;
+<span class="c">//             If this number breaks a rule here, skip it and try the next number.</span>
+            if (!canPlace(grid, row, col, value)) continue;
+<span class="c">//             The number is allowed, so write it into the square.</span>
+            grid[row][col] = value;
+<span class="c">//             RECURSION: call search again to carry on with the next empty square.</span>
+<span class="c">// search() calling search() is how the solver moves forward through the puzzle.</span>
+            search();
+<span class="c">//             BACKTRACK: empty the square again, so the next number can be tried.</span>
+            grid[row][col] = 0;
+          }
+<span class="c">// All 9 numbers have been tried in this square, so go back. Returning here stops</span>
+<span class="c">// this</span>
+<span class="c">//           run of search and hands control back to the run that called it.</span>
+          return;
+        }
+      }
+<span class="c">// The loops finished without finding an empty square, so the grid is full: a</span>
+<span class="c">// solution.</span>
+<span class="c">//       Save a copy of it in the solutions list.</span>
+      solutions.push(cloneGrid(grid));
+    }
+
+<span class="c">//     Start the search.</span>
+    search();
+
+<span class="c">//     Exactly one solution: report &quot;unique&quot; and include the solved grid.</span>
+    if (solutions.length === 1) {
+      return { status: &quot;unique&quot;, clash: null, solution: solutions[0] };
+    }
+<span class="c">//     No solutions: report &quot;none&quot;.</span>
+    if (solutions.length === 0) {
+      return { status: &quot;none&quot;, clash: null, solution: null };
+    }
+<span class="c">// Otherwise 2 were found: report &quot;multiple&quot;, meaning the puzzle has more than one</span>
+<span class="c">// answer.</span>
+    return { status: &quot;multiple&quot;, clash: null, solution: null };
+  }
+
+<span class="c">// Hand back the parts other files need: the sample puzzle, the clash check and the</span>
+<span class="c">// solver.</span>
+  return {
+    SAMPLE: SAMPLE,
+    findClash: findClash,
+    solvePuzzle: solvePuzzle,
+  };
+<span class="c">// }); closes the solver function, which is passed into the wrapper opened at the</span>
+<span class="c">// top of the file.</span>
+});</pre>
+    </section>
+
     <script src="solver.js"></script>
     <script src="app.js"></script>
   </body>
