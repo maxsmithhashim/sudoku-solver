@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sudoku Solver</title>
+    <meta
+      name="description"
+      content="Type a Sudoku puzzle and solve it in the browser."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <h1 class="logo">
+        <span>Sudoku</span>
+        <span>Solver</span>
+      </h1>
+
+      <div
+        id="board"
+        class="board"
+        role="grid"
+        aria-rowcount="9"
+        aria-colcount="9"
+        aria-label="Sudoku board"
+      ></div>
+
+      <div class="actions">
+        <button type="button" id="solve" class="btn btn-solve">Solve</button>
+        <button type="button" id="clear" class="btn btn-clear">Clear</button>
+      </div>
+
+      <p id="status" class="status" role="status">
+        Type a puzzle, then press Solve.
+      </p>
+    </main>
+    <script src="solver.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
