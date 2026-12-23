@@ -296,6 +296,50 @@
     });
   }
 
+
+  const photoButton = document.getElementById("photo");
+  const photoInput = document.getElementById("photo-input");
+
+  if (photoButton && photoInput && window.SudokuScanner) {
+    photoButton.addEventListener("click", function () {
+      if (photoButton.disabled) return;
+      photoInput.click();
+    });
+
+    photoInput.addEventListener("change", async function () {
+      const file = photoInput.files && photoInput.files[0];
+      photoInput.value = "";
+      if (!file) return;
+
+      photoButton.disabled = true;
+      setStatus("Reading the photo...");
+
+      try {
+        const result = await window.SudokuScanner.scanPhoto(file);
+        if (!result.ok) {
+          setStatus("Couldn't find a Sudoku grid in that photo. Try a clearer photo of the whole grid.");
+          return;
+        }
+        clearSolved();
+        for (let row = 0; row < 9; row++) {
+          for (let col = 0; col < 9; col++) {
+            givens[row][col] = result.grid[row][col];
+          }
+        }
+        paint();
+        if (result.digitsFound === 0) {
+          setStatus("Found a grid, but no numbers were detected. You can type them in or try a clearer photo.");
+        } else {
+          setStatus("Puzzle filled in. Check the numbers and fix any mistakes before pressing Solve.");
+        }
+      } catch (err) {
+        setStatus("Couldn't read that photo. Please try another image.");
+      } finally {
+        photoButton.disabled = false;
+      }
+    });
+  }
+
   loadSample();
   cells[0][0].appendChild(editor);
   paint();

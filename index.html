@@ -19,6 +19,20 @@
           </h1>
           <button
             type="button"
+            id="photo"
+            class="btn btn-photo"
+            aria-label="Scan a photo of a Sudoku"
+          >
+            Scan
+          </button>
+          <input
+            type="file"
+            id="photo-input"
+            accept="image/*"
+            hidden
+          />
+          <button
+            type="button"
             id="algorithm"
             class="btn btn-algorithm"
             aria-expanded="false"
@@ -322,6 +336,7 @@
     </section>
 
     <script src="solver.js"></script>
+    <script src="scanner.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
