@@ -143,20 +143,6 @@
 <span class="c">// }) closes the wrapper. The part after it is passed in as &quot;factory&quot;: the solver</span>
 <span class="c">// itself.</span>
 })(typeof globalThis !== &quot;undefined&quot; ? globalThis : this, function () {
-<span class="c">//   The example puzzle shown when the page opens. Each [ ] is one row of 9 squares,</span>
-<span class="c">//   and 0 means an empty square.</span>
-  const SAMPLE = [
-    [8, 0, 0, 1, 0, 0, 6, 2, 0],
-    [0, 7, 5, 2, 0, 0, 0, 0, 9],
-    [0, 0, 1, 0, 8, 7, 5, 0, 0],
-    [0, 6, 0, 0, 1, 0, 2, 5, 0],
-    [0, 8, 0, 0, 0, 2, 0, 7, 1],
-    [7, 0, 0, 3, 0, 0, 8, 0, 0],
-    [0, 0, 7, 8, 0, 0, 3, 0, 0],
-    [2, 0, 0, 0, 7, 1, 0, 0, 0],
-    [1, 0, 0, 5, 0, 0, 0, 0, 8],
-  ];
-
 <span class="c">// cloneGrid makes a copy of a grid, so the copy can be changed without affecting</span>
 <span class="c">// the original.</span>
   function cloneGrid(grid) {
@@ -323,10 +309,8 @@
     return { status: &quot;multiple&quot;, clash: null, solution: null };
   }
 
-<span class="c">// Hand back the parts other files need: the sample puzzle, the clash check and the</span>
-<span class="c">// solver.</span>
+<span class="c">// Hand back the parts other files need: the clash check and the solver.</span>
   return {
-    SAMPLE: SAMPLE,
     findClash: findClash,
     solvePuzzle: solvePuzzle,
   };

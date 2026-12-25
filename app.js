@@ -73,15 +73,6 @@
     }
   }
 
-  function loadSample() {
-    for (let row = 0; row < 9; row++) {
-      for (let col = 0; col < 9; col++) {
-        givens[row][col] = Sudoku.SAMPLE[row][col];
-        solved[row][col] = 0;
-      }
-    }
-  }
-
   function select(row, col) {
     selected = { row: row, col: col };
     const cell = cells[row][col];
@@ -340,7 +331,6 @@
     });
   }
 
-  loadSample();
   cells[0][0].appendChild(editor);
   paint();
 })();

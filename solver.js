@@ -9,18 +9,6 @@
     root.Sudoku = api;
   }
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
-  const SAMPLE = [
-    [8, 0, 0, 1, 0, 0, 6, 2, 0],
-    [0, 7, 5, 2, 0, 0, 0, 0, 9],
-    [0, 0, 1, 0, 8, 7, 5, 0, 0],
-    [0, 6, 0, 0, 1, 0, 2, 5, 0],
-    [0, 8, 0, 0, 0, 2, 0, 7, 1],
-    [7, 0, 0, 3, 0, 0, 8, 0, 0],
-    [0, 0, 7, 8, 0, 0, 3, 0, 0],
-    [2, 0, 0, 0, 7, 1, 0, 0, 0],
-    [1, 0, 0, 5, 0, 0, 0, 0, 8],
-  ];
-
   function cloneGrid(grid) {
     return grid.map(function (row) {
       return row.slice();
@@ -118,7 +106,6 @@
   }
 
   return {
-    SAMPLE: SAMPLE,
     findClash: findClash,
     solvePuzzle: solvePuzzle,
   };
