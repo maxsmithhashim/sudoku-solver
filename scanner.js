@@ -961,6 +961,9 @@
     const grid = Array.from({ length: 9 }, function () {
       return Array(9).fill(0);
     });
+    const unsure = Array.from({ length: 9 }, function () {
+      return Array(9).fill(false);
+    });
     let digitsFound = 0;
 
     for (let r = 0; r < 9; r++) {
@@ -970,12 +973,13 @@
         const pred = predictDigit(model, tensor);
         if (pred.digit >= 1 && pred.digit <= 9 && pred.confidence >= 0.35) {
           grid[r][c] = pred.digit;
+          unsure[r][c] = pred.confidence < 0.8;
           digitsFound++;
         }
       }
     }
 
-    return { ok: true, grid: grid, digitsFound: digitsFound };
+    return { ok: true, grid: grid, unsure: unsure, digitsFound: digitsFound };
   }
 
   window.SudokuScanner = {

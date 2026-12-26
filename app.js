@@ -35,6 +35,9 @@
   const solved = Array.from({ length: 9 }, function () {
     return Array(9).fill(0);
   });
+  const unsure = Array.from({ length: 9 }, function () {
+    return Array(9).fill(false);
+  });
   let selected = null;
 
   function track(index) {
@@ -63,6 +66,7 @@
         cell.classList.toggle("given", given > 0);
         cell.classList.toggle("solved", given === 0 && filled > 0);
         cell.classList.toggle("selected", Boolean(isSelected));
+        cell.classList.toggle("unsure", given > 0 && unsure[row][col]);
         cell.setAttribute("aria-selected", isSelected ? "true" : "false");
         const place = "Row " + (row + 1) + ", column " + (col + 1);
         cell.setAttribute(
@@ -102,6 +106,7 @@
     const col = selected.col;
     clearSolved();
     givens[row][col] = value;
+    unsure[row][col] = false;
     setStatus(HINT);
     paint();
   }
@@ -199,6 +204,7 @@
       for (let col = 0; col < 9; col++) {
         givens[row][col] = 0;
         solved[row][col] = 0;
+        unsure[row][col] = false;
       }
     }
     setStatus(HINT);
@@ -315,6 +321,7 @@
         for (let row = 0; row < 9; row++) {
           for (let col = 0; col < 9; col++) {
             givens[row][col] = result.grid[row][col];
+            unsure[row][col] = Boolean(result.unsure && result.unsure[row][col]);
           }
         }
         paint();
